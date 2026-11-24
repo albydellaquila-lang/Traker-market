@@ -37,3 +37,27 @@ export type SectorPreset = {
   label: string;
   tickers: string[];
 };
+
+export type NewsArticle = {
+  headline: string;
+  source: string | null;
+  url: string | null;
+  datetime: number;
+  sentimentLabel: "positive" | "negative" | "neutral";
+  sentimentScore: number;
+  sentimentSigned: number;
+};
+
+export type SentimentDay = {
+  date: string;
+  averageSentiment: number;
+  articleCount: number;
+};
+
+export type SentimentSnapshot = {
+  configured: boolean;
+  message: string | null;
+  symbol: string;
+  timeline: SentimentDay[];
+  articles: NewsArticle[];
+};

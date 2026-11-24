@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import macro, prices
+from app.routers import macro, prices, sentiment
 
 app = FastAPI(title="AI Market Tracker API")
 
@@ -15,6 +15,7 @@ app.add_middleware(
 
 app.include_router(prices.router)
 app.include_router(macro.router)
+app.include_router(sentiment.router)
 
 
 @app.get("/health")

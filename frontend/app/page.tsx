@@ -5,6 +5,7 @@ import BasketSelector from "@/components/BasketSelector";
 import MacroPanel from "@/components/MacroPanel";
 import PriceChart from "@/components/PriceChart";
 import QuotesList from "@/components/QuotesList";
+import SentimentPanel from "@/components/SentimentPanel";
 import { fetchQuotes } from "@/lib/api";
 import { BASKET_STORAGE_KEY, DEFAULT_PRESET_ID, SECTOR_PRESETS } from "@/lib/presets";
 import { Quote } from "@/lib/types";
@@ -119,6 +120,17 @@ export default function Home() {
             ) : (
               <p className="text-sm text-zinc-500 dark:text-zinc-400">
                 Seleziona un titolo dal paniere per vedere lo storico prezzi.
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
+            <h2 className="font-semibold mb-3">Sentiment news</h2>
+            {selected ? (
+              <SentimentPanel symbol={selected} />
+            ) : (
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                Seleziona un titolo dal paniere per vedere il sentiment delle news.
               </p>
             )}
           </div>

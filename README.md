@@ -8,15 +8,17 @@ Dashboard educativa che unisce dati di mercato live, contesto macroeconomico e (
 
 - [x] Fase 0 — Scaffold (backend FastAPI, frontend Next.js)
 - [x] Fase 1 — Dashboard di mercato live (paniere configurabile, prezzi e storico via yfinance, contesto macro via FRED)
-- [ ] Fase 2 — News & sentiment analysis (FinBERT)
+- [x] Fase 2 — News & sentiment analysis (FinBERT su news Finnhub, con fallback se la chiave non è configurata)
 - [ ] Fase 3 — Forecasting/trend ML
 - [ ] Fase 4 — Assistente conversazionale RAG (Claude API)
 - [ ] Fase 5 — Polish & deploy
 
 ## Architettura
 
-- `backend/` — FastAPI (Python). Ingestion dati di mercato (`yfinance`) e indicatori macro (FRED API).
-- `frontend/` — Next.js (TypeScript, Tailwind). Dashboard con selezione paniere, grafici prezzi, pannello macro.
+- `backend/` — FastAPI (Python). Ingestion dati di mercato (`yfinance`), indicatori macro (FRED API), news aziendali (Finnhub) con sentiment scoring via FinBERT (`transformers`, locale, nessuna API key aggiuntiva).
+- `frontend/` — Next.js (TypeScript, Tailwind). Dashboard con selezione paniere, grafici prezzi, pannello macro, pannello sentiment news.
+
+> Nota tecnica: il progetto usa Python 3.14. Per il pacchetto `transformers`/FinBERT è necessario `tokenizers>=0.23` (versioni precedenti non hanno wheel precompilate per 3.14 e falliscono in build da source).
 
 ## Avvio in locale
 
@@ -27,7 +29,7 @@ cd backend
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # poi aggiungi la tua FRED_API_KEY (facoltativa per questa fase)
+cp .env.example .env   # poi aggiungi FRED_API_KEY e FINNHUB_API_KEY (entrambe facoltative: senza, i relativi pannelli mostrano solo un messaggio)
 uvicorn app.main:app --port 8000 --reload
 ```
 

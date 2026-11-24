@@ -1,4 +1,4 @@
-import { HistoryResponse, MacroSnapshot, Quote } from "./types";
+import { HistoryResponse, MacroSnapshot, Quote, SentimentSnapshot } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -22,5 +22,11 @@ export async function fetchHistory(symbol: string, range = "1mo"): Promise<Histo
 export async function fetchMacroSnapshot(): Promise<MacroSnapshot> {
   const res = await fetch(`${API_URL}/api/macro/snapshot`);
   if (!res.ok) throw new Error(`Errore nel caricamento dati macro (${res.status})`);
+  return res.json();
+}
+
+export async function fetchSentiment(symbol: string, days = 7): Promise<SentimentSnapshot> {
+  const res = await fetch(`${API_URL}/api/sentiment/${encodeURIComponent(symbol)}?days=${days}`);
+  if (!res.ok) throw new Error(`Errore nel caricamento sentiment (${res.status})`);
   return res.json();
 }
