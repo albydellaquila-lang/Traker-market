@@ -61,3 +61,47 @@ export type SentimentSnapshot = {
   timeline: SentimentDay[];
   articles: NewsArticle[];
 };
+
+export type ForecastPoint = {
+  date: string;
+  predicted: number;
+  lower: number;
+  upper: number;
+};
+
+export type ForecastBacktest = {
+  windowDays: number;
+  model: { mape: number; directionalAccuracyPct: number };
+  naiveBaseline: { mape: number };
+} | null;
+
+export type ForecastVolatility = {
+  annualizedPct: number;
+  windowDays: number;
+};
+
+export type ForecastSnapshot = {
+  configured: boolean;
+  error: string | null;
+  symbol?: string;
+  asOfDate?: string;
+  lastClose?: number;
+  model?: string;
+  horizonDays?: number;
+  forecast?: ForecastPoint[];
+  volatility?: ForecastVolatility;
+  backtest?: ForecastBacktest;
+  disclaimer: string;
+};
+
+export type ChatResponse = {
+  configured: boolean;
+  message: string | null;
+  reply: string | null;
+  remainingToday: number | null;
+};
+
+export type ChatMessage = {
+  role: "user" | "assistant";
+  text: string;
+};

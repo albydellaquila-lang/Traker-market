@@ -1,3 +1,4 @@
+import pandas as pd
 import yfinance as yf
 
 VALID_RANGES = {"5d", "1mo", "3mo", "6mo", "1y", "5y"}
@@ -50,3 +51,13 @@ def get_history(symbol: str, range_: str = "1mo") -> list[dict]:
             }
         )
     return points
+
+
+def get_close_series(symbol: str, period: str = "2y") -> pd.Series:
+    """Daily close prices as a date-indexed Series, for internal numerical use
+    (forecasting/backtesting) rather than the JSON-friendly get_history()."""
+    t = yf.Ticker(symbol)
+    hist = t.history(period=period)
+    series = hist["Close"].dropna()
+    series.index = pd.DatetimeIndex(series.index.date)
+    return series

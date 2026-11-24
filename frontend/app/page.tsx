@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import BasketSelector from "@/components/BasketSelector";
+import ChatPanel from "@/components/ChatPanel";
+import ForecastPanel from "@/components/ForecastPanel";
 import MacroPanel from "@/components/MacroPanel";
 import PriceChart from "@/components/PriceChart";
 import QuotesList from "@/components/QuotesList";
@@ -111,6 +113,11 @@ export default function Home() {
             {error && <p className="text-sm text-red-600 mb-2">{error}</p>}
             <QuotesList quotes={quotes} selected={selected} onSelect={setSelected} />
           </div>
+
+          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
+            <h2 className="font-semibold mb-3">Assistente (AI)</h2>
+            <ChatPanel symbol={selected} basket={basket} />
+          </div>
         </section>
 
         <section className="lg:col-span-2 flex flex-col gap-6">
@@ -131,6 +138,17 @@ export default function Home() {
             ) : (
               <p className="text-sm text-zinc-500 dark:text-zinc-400">
                 Seleziona un titolo dal paniere per vedere il sentiment delle news.
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
+            <h2 className="font-semibold mb-3">Previsione (educativa)</h2>
+            {selected ? (
+              <ForecastPanel symbol={selected} />
+            ) : (
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                Seleziona un titolo dal paniere per vedere la previsione.
               </p>
             )}
           </div>

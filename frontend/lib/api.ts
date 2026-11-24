@@ -1,4 +1,11 @@
-import { HistoryResponse, MacroSnapshot, Quote, SentimentSnapshot } from "./types";
+import {
+  ChatResponse,
+  ForecastSnapshot,
+  HistoryResponse,
+  MacroSnapshot,
+  Quote,
+  SentimentSnapshot,
+} from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -28,5 +35,31 @@ export async function fetchMacroSnapshot(): Promise<MacroSnapshot> {
 export async function fetchSentiment(symbol: string, days = 7): Promise<SentimentSnapshot> {
   const res = await fetch(`${API_URL}/api/sentiment/${encodeURIComponent(symbol)}?days=${days}`);
   if (!res.ok) throw new Error(`Errore nel caricamento sentiment (${res.status})`);
+  return res.json();
+}
+
+export async function fetchForecast(symbol: string, horizon = 5): Promise<ForecastSnapshot> {
+  const res = await fetch(
+    `${API_URL}/api/forecast/${encodeURIComponent(symbol)}?horizon=${horizon}`
+  );
+  if (!res.ok) throw new Error(`Errore nel caricamento previsione (${res.status})`);
+  return res.json();
+}
+
+export async function sendChatMessage(
+  message: string,
+  symbol: string | null,
+  basket: string[]
+): Promise<ChatResponse> {
+  const res = await fetch(`${API_URL}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, symbol, basket }),
+  });
+  if (res.status === 429) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.detail ?? "Limite giornaliero di messaggi raggiunto.");
+  }
+  if (!res.ok) throw new Error(`Errore nella chat (${res.status})`);
   return res.json();
 }
