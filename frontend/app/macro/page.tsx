@@ -13,7 +13,20 @@ export default function MacroPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchMacroDetail().then(setData).catch((err) => setError(err.message));
+    let cancelled = false;
+    fetchMacroDetail()
+      .then((d) => {
+        if (!cancelled) {
+          setData(d);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (
@@ -24,20 +37,21 @@ export default function MacroPage() {
             ← Dashboard
           </Link>
           <span className="h-2 w-2 rounded-full bg-accent" />
-          <span className="text-sm font-semibold">Contesto macroeconomico (US)</span>
+          <span className="text-sm font-semibold">Contesto macroeconomico globale</span>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-6 py-6 flex flex-col gap-6">
         <div className="rounded-2xl border border-border bg-surface p-6">
           <h1 className="text-2xl font-bold tracking-tight mb-2">
-            L&apos;economia USA, in dettaglio
+            L&apos;economia globale, in dettaglio
           </h1>
           <p className="text-muted text-sm max-w-2xl">
-            Inflazione, lavoro, crescita, tassi e fiducia dei consumatori — dati reali da FRED
-            (Federal Reserve Economic Data), con lo storico recente di ogni indicatore. Aggiornati
-            alla frequenza con cui li pubblica la fonte ufficiale (mensile o trimestrale, non
-            giornaliera).
+            Stati Uniti, Eurozona, Regno Unito e Giappone — inflazione, lavoro, crescita, tassi
+            e cambi, con dati reali da FRED (Federal Reserve Economic Data, che mirra anche fonti
+            BCE/OCSE/Bank of Japan) e lo storico recente di ogni indicatore. Alcune serie
+            internazionali disponibili gratuitamente erano aggiornate a 1-3 anni fa: le abbiamo
+            escluse piuttosto che mostrarle come se fossero correnti.
           </p>
         </div>
 

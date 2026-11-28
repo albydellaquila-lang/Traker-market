@@ -14,35 +14,56 @@ SERIES = {
     "GDP": "PIL (US, nominale)",
 }
 
-# Full breakdown for the dedicated /macro page, grouped by theme.
+# Full breakdown for the dedicated /macro page, grouped by theme/region.
+# International series are FRED-mirrored (OECD/ECB/BoJ/ONS via FRED) rather
+# than a separate API - but several "obvious" international series on FRED's
+# free tier turned out to be stale by 1-3+ years (UK CPI, UK/China GDP, China
+# CPI/rate, Eurozone unemployment) and are deliberately left out rather than
+# shown as if current. Only series with genuinely recent observations made it in.
 CATEGORIES: dict[str, dict[str, str]] = {
-    "Inflazione": {
+    "Stati Uniti - Inflazione": {
         "CPIAUCSL": "Inflazione (CPI)",
         "PCEPILFE": "Inflazione core (PCE, preferita dalla Fed)",
     },
-    "Lavoro": {
+    "Stati Uniti - Lavoro": {
         "UNRATE": "Disoccupazione",
         "PAYEMS": "Occupazione non agricola (migliaia)",
         "ICSA": "Richieste di disoccupazione (settimanali)",
     },
-    "Crescita": {
+    "Stati Uniti - Crescita": {
         "GDP": "PIL nominale",
         "INDPRO": "Produzione industriale (indice)",
         "RSAFS": "Vendite al dettaglio",
     },
-    "Tassi e obbligazioni": {
+    "Stati Uniti - Tassi e obbligazioni": {
         "FEDFUNDS": "Tasso Fed Funds",
         "DGS10": "Rendimento Treasury 10 anni",
         "T10Y2Y": "Spread Treasury 10Y-2Y",
     },
-    "Fiducia e moneta": {
+    "Stati Uniti - Fiducia e moneta": {
         "UMCSENT": "Fiducia dei consumatori (Michigan)",
         "M2SL": "Offerta di moneta (M2)",
         "HOUST": "Nuovi cantieri residenziali (migliaia)",
     },
+    "Eurozona": {
+        "CP0000EZ19M086NEST": "Inflazione (HICP, indice)",
+        "ECBDFR": "Tasso di deposito BCE",
+        "CLVMEURSCAB1GQEA19": "PIL reale (milioni EUR)",
+    },
+    "Regno Unito": {
+        "IRSTCI01GBM156N": "Tasso Bank of England",
+        "LRHUTTTTGBM156S": "Disoccupazione",
+    },
+    "Giappone": {
+        "IRSTCI01JPM156N": "Tasso Bank of Japan",
+        "LRHUTTTTJPM156S": "Disoccupazione",
+        "JPNRGDPEXP": "PIL reale (miliardi JPY)",
+    },
     "Materie prime, valute e volatilità": {
         "DCOILWTICO": "Petrolio WTI (USD/barile)",
         "DEXUSEU": "Cambio USD/EUR",
+        "DEXJPUS": "Cambio USD/JPY",
+        "DEXCHUS": "Cambio USD/CNY",
         "VIXCLS": "Indice di volatilità (VIX)",
     },
 }

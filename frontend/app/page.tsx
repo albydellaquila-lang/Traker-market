@@ -193,7 +193,7 @@ export default function Home() {
             )}
           </Card>
 
-          <Card title="Contesto macroeconomico (US)" action={<ViewAllLink href="/macro" />}>
+          <Card title="Contesto macroeconomico" action={<ViewAllLink href="/macro" />}>
             <MacroPanel />
           </Card>
         </section>

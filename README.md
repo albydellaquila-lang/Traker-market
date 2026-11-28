@@ -18,7 +18,7 @@ La maggior parte dei progetti "AI + finanza" che si vedono in giro sono demo gio
 
 - Dashboard di mercato live con paniere configurabile per settore o singolo titolo (ricerca per nome società o ticker)
 - Pattern "anteprima in dashboard + pagina di dettaglio": grandi investitori, sentiment, previsione e contesto macro mostrano un riepilogo compatto in home, con un link "Vedi tutto →" verso l'approfondimento completo (`/stock/[symbol]` o `/macro`)
-- Contesto macroeconomico US: 13 indicatori in 6 categorie (inflazione, lavoro, crescita, tassi, fiducia/moneta, materie prime/valute/volatilità), ciascuno con storico e grafico
+- Contesto macroeconomico globale: 27 indicatori in 9 categorie su Stati Uniti, Eurozona, Regno Unito e Giappone (inflazione, lavoro, crescita, tassi, cambi, volatilità), ciascuno con storico e grafico — con alcune serie internazionali deliberatamente escluse perché FRED le aggiorna solo a 1-3 anni fa
 - Sentiment analysis su news finanziarie reali (FinBERT), con diversificazione delle fonti
 - Previsione di prezzo a 5 giorni (ETS) con intervallo di confidenza e backtest walk-forward trasparente
 - Grandi investitori: principali holder istituzionali (13F) e transazioni recenti di insider/dirigenti
