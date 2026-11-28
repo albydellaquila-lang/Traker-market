@@ -22,9 +22,9 @@ export default function BasketSelector({ basket, onAdd, onRemove, onApplyPreset 
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div>
-        <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-2">
+        <p className="text-xs font-medium uppercase tracking-wide text-faint mb-2">
           Settori predefiniti
         </p>
         <div className="flex flex-wrap gap-2">
@@ -32,7 +32,7 @@ export default function BasketSelector({ basket, onAdd, onRemove, onApplyPreset 
             <button
               key={preset.id}
               onClick={() => onApplyPreset(preset.tickers)}
-              className="rounded-full border border-zinc-300 dark:border-zinc-700 px-3 py-1 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+              className="rounded-full border border-border px-3 py-1 text-sm hover:bg-surface-hover hover:border-accent transition-colors"
             >
               {preset.label}
             </button>
@@ -41,7 +41,7 @@ export default function BasketSelector({ basket, onAdd, onRemove, onApplyPreset 
       </div>
 
       <div>
-        <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-2">
+        <p className="text-xs font-medium uppercase tracking-wide text-faint mb-2">
           Aggiungi un titolo (es. TSLA)
         </p>
         <div className="flex gap-2">
@@ -50,11 +50,11 @@ export default function BasketSelector({ basket, onAdd, onRemove, onApplyPreset 
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
             placeholder="Ticker"
-            className="w-32 rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-1.5 text-sm"
+            className="w-32 rounded-md border border-border bg-transparent px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-accent"
           />
           <button
             onClick={handleAdd}
-            className="rounded-md bg-foreground text-background px-3 py-1.5 text-sm font-medium hover:opacity-90"
+            className="rounded-md bg-accent text-white px-3 py-1.5 text-sm font-medium hover:opacity-90 transition-opacity"
           >
             Aggiungi
           </button>
@@ -63,20 +63,20 @@ export default function BasketSelector({ basket, onAdd, onRemove, onApplyPreset 
 
       {basket.length > 0 && (
         <div>
-          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-2">
+          <p className="text-xs font-medium uppercase tracking-wide text-faint mb-2">
             Paniere attuale
           </p>
           <div className="flex flex-wrap gap-2">
             {basket.map((symbol) => (
               <span
                 key={symbol}
-                className="flex items-center gap-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 px-3 py-1 text-sm"
+                className="flex items-center gap-1.5 rounded-full bg-surface-hover px-3 py-1 text-sm font-mono"
               >
                 {symbol}
                 <button
                   onClick={() => onRemove(symbol)}
                   aria-label={`Rimuovi ${symbol}`}
-                  className="text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-50"
+                  className="text-faint hover:text-negative transition-colors"
                 >
                   ×
                 </button>

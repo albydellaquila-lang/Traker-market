@@ -2,9 +2,12 @@ import {
   ChatResponse,
   ForecastSnapshot,
   HistoryResponse,
+  MacroDetail,
   MacroSnapshot,
+  OwnershipSnapshot,
   Quote,
   SentimentSnapshot,
+  SymbolOverview,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -23,6 +26,24 @@ export async function fetchHistory(symbol: string, range = "1mo"): Promise<Histo
     `${API_URL}/api/prices/history?symbol=${encodeURIComponent(symbol)}&range=${range}`
   );
   if (!res.ok) throw new Error(`Errore nel caricamento storico (${res.status})`);
+  return res.json();
+}
+
+export async function fetchOverview(symbol: string): Promise<SymbolOverview> {
+  const res = await fetch(`${API_URL}/api/prices/overview/${encodeURIComponent(symbol)}`);
+  if (!res.ok) throw new Error(`Errore nel caricamento overview (${res.status})`);
+  return res.json();
+}
+
+export async function fetchOwnership(symbol: string): Promise<OwnershipSnapshot> {
+  const res = await fetch(`${API_URL}/api/prices/ownership/${encodeURIComponent(symbol)}`);
+  if (!res.ok) throw new Error(`Errore nel caricamento ownership (${res.status})`);
+  return res.json();
+}
+
+export async function fetchMacroDetail(): Promise<MacroDetail> {
+  const res = await fetch(`${API_URL}/api/macro/detail`);
+  if (!res.ok) throw new Error(`Errore nel caricamento dettaglio macro (${res.status})`);
   return res.json();
 }
 

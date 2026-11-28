@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f8fa;
+  --surface: #ffffff;
+  --surface-hover: #f1f2f5;
+  --border: #e3e5ea;
+  --foreground: #14161a;
+  --muted: #5b6270;
+  --faint: #9199a8;
+  --accent: #2f6fed;
+  --accent-ai: #7c5cfc;
+  --positive: #16a34a;
+  --negative: #dc2626;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-ai: var(--accent-ai);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b0d12;
+    --surface: #12151c;
+    --surface-hover: #181c25;
+    --border: #232832;
+    --foreground: #e8eaef;
+    --muted: #9099ab;
+    --faint: #5c6578;
+    --accent: #5b8cff;
+    --accent-ai: #a78bfa;
+    --positive: #22c55e;
+    --negative: #f87171;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+* {
+  border-color: var(--border);
 }

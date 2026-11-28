@@ -17,9 +17,10 @@ La maggior parte dei progetti "AI + finanza" che si vedono in giro sono demo gio
 ## Cosa include
 
 - Dashboard di mercato live con paniere configurabile per settore o singolo titolo
-- Contesto macroeconomico US (inflazione, tassi, disoccupazione, PIL)
+- Contesto macroeconomico US: anteprima in dashboard + pagina `/macro` dedicata con 12 indicatori in 5 categorie (inflazione, lavoro, crescita, tassi, fiducia/moneta), ciascuno con storico e grafico
 - Sentiment analysis su news finanziarie reali (FinBERT)
 - Previsione di prezzo a 5 giorni (ETS) con intervallo di confidenza e backtest walk-forward trasparente
+- Grandi investitori: principali holder istituzionali (13F) e transazioni recenti di insider/dirigenti
 - Assistente conversazionale (Claude Haiku 5.5) grounded sui dati live della dashboard
 
 ## Stato del progetto
@@ -47,6 +48,11 @@ Il modello (ETS — Holt con trend additivo smorzato) è allenato su 2 anni di p
 L'endpoint `/api/chat` **non usa un vector store/RAG classico**: il "corpus" (poche quote, ~20 titoli di news, qualche serie macro) è piccolo abbastanza da passarlo per intero come contesto testuale ad ogni richiesta — più semplice, più economico e senza i problemi di qualità del retrieval su un corpus così piccolo. Il modello (Claude Haiku 5.5, scelto per costo quasi nullo) riceve un'istruzione esplicita di rispondere solo in base al contesto fornito e di dichiarare quando un dato non è disponibile, invece di inventarlo. Verificato manualmente: a una domanda sul sentiment di un titolo senza chiave Finnhub configurata, l'assistente ha dichiarato di non avere il dato invece di inventare una risposta plausibile.
 
 **Protezione costi per la demo pubblica:** la chiave Anthropic è quella del proprietario del progetto (non "bring your own key"), quindi è protetta da un **rate limit di 20 messaggi/IP/giorno** (in-memory, si resetta al riavvio del backend — sufficiente per una demo a istanza singola) e andrebbe accompagnata, prima di un deploy pubblico, da un **tetto di spesa mensile impostato su console.anthropic.com**.
+
+### Grandi investitori e fonti delle news: limiti onesti dei dati gratuiti
+
+- **Holder istituzionali**: dati da depositi 13F (SEC), che per natura hanno ~45 giorni di ritardo dalla fine del trimestre — non sono "live" come i prezzi, e questo è dichiarato esplicitamente in UI invece di lasciarlo ambiguo.
+- **Fonti delle news**: Finnhub (piano gratuito) restituisce per l'85-90%+ articoli Yahoo-syndicated — testate come Reuters/Bloomberg non sono disponibili nel piano gratuito. Il backend diversifica attivamente le fonti mostrate (max. articoli Yahoo per far emergere CNBC/Benzinga/SeekingAlpha quando disponibili) invece di accettare passivamente il bias di volume della fonte dominante.
 
 ## Demo live
 

@@ -3,16 +3,31 @@
 import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fetchSentiment } from "@/lib/api";
+import { CHART_COLORS } from "@/lib/chartColors";
+import { formatRelativeTime } from "@/lib/format";
 import { SentimentSnapshot } from "@/lib/types";
+import Skeleton from "./ui/Skeleton";
 
 type Props = {
   symbol: string;
 };
 
-const LABEL_COLORS: Record<string, string> = {
-  positive: "#10b981",
-  negative: "#ef4444",
-  neutral: "#a1a1aa",
+const LABEL_TEXT: Record<string, string> = {
+  positive: "Positivo",
+  negative: "Negativo",
+  neutral: "Neutro",
+};
+
+const LABEL_STYLES: Record<string, string> = {
+  positive: "bg-positive/15 text-positive",
+  negative: "bg-negative/15 text-negative",
+  neutral: "bg-faint/15 text-faint",
+};
+
+const VERDICT_TEXT: Record<string, string> = {
+  positivo: "Sentiment prevalentemente positivo",
+  negativo: "Sentiment prevalentemente negativo",
+  misto: "Sentiment misto, nessun segnale netto",
 };
 
 export default function SentimentPanel({ symbol }: Props) {
@@ -25,53 +40,78 @@ export default function SentimentPanel({ symbol }: Props) {
     fetchSentiment(symbol).then(setSnapshot).catch((err) => setError(err.message));
   }, [symbol]);
 
-  if (error) return <p className="text-sm text-red-600">{error}</p>;
-  if (!snapshot) return <p className="text-sm text-zinc-500">Caricamento...</p>;
+  if (error) return <p className="text-sm text-negative">{error}</p>;
+  if (!snapshot)
+    return (
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-[100px] w-full" />
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+      </div>
+    );
 
   if (!snapshot.configured) {
-    return <p className="text-sm text-zinc-500 dark:text-zinc-400">{snapshot.message}</p>;
+    return <p className="text-sm text-faint">{snapshot.message}</p>;
   }
 
   if (snapshot.articles.length === 0) {
-    return (
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
-        Nessuna news recente trovata per {symbol}.
-      </p>
-    );
+    return <p className="text-sm text-faint">Nessuna news recente trovata per {symbol}.</p>;
   }
+
+  const summary = snapshot.summary;
 
   return (
     <div className="flex flex-col gap-4">
-      <ResponsiveContainer width="100%" height={120}>
+      {summary && (
+        <div className="rounded-lg bg-surface-hover p-3">
+          <p className="font-medium text-sm mb-1">{VERDICT_TEXT[summary.verdict]}</p>
+          <p className="text-xs text-faint">
+            {summary.positive} positive · {summary.negative} negative · {summary.neutral} neutre
+            — su {summary.total} articoli analizzati (ultimi 7 giorni)
+          </p>
+        </div>
+      )}
+
+      <ResponsiveContainer width="100%" height={100}>
         <BarChart data={snapshot.timeline}>
-          <CartesianGrid strokeDasharray="3 3" className="stroke-zinc-200 dark:stroke-zinc-800" />
-          <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-          <YAxis domain={[-1, 1]} tick={{ fontSize: 11 }} width={35} />
-          <Tooltip />
-          <Bar dataKey="averageSentiment">
+          <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.border} vertical={false} />
+          <XAxis dataKey="date" tick={{ fontSize: 11, fill: CHART_COLORS.faint }} axisLine={{ stroke: CHART_COLORS.border }} tickLine={false} />
+          <YAxis domain={[-1, 1]} tick={{ fontSize: 11, fill: CHART_COLORS.faint }} width={35} axisLine={false} tickLine={false} />
+          <Tooltip
+            contentStyle={{
+              background: CHART_COLORS.surface,
+              border: `1px solid ${CHART_COLORS.border}`,
+              borderRadius: 6,
+              fontSize: 12,
+            }}
+          />
+          <Bar dataKey="averageSentiment" radius={[3, 3, 3, 3]}>
             {snapshot.timeline.map((day, i) => (
-              <Cell key={i} fill={day.averageSentiment >= 0 ? "#10b981" : "#ef4444"} />
+              <Cell key={i} fill={day.averageSentiment >= 0 ? CHART_COLORS.positive : CHART_COLORS.negative} />
             ))}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
 
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-1.5">
         {snapshot.articles.map((article, i) => (
-          <li key={i} className="flex items-start gap-2 text-sm">
-            <span
-              className="mt-1 h-2 w-2 flex-shrink-0 rounded-full"
-              style={{ backgroundColor: LABEL_COLORS[article.sentimentLabel] }}
-            />
+          <li key={i}>
             <a
               href={article.url ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:underline"
+              className="flex items-start gap-2.5 rounded-lg px-2 py-1.5 -mx-2 hover:bg-surface-hover transition-colors"
             >
-              {article.headline}
+              <span
+                className={`mt-0.5 flex-shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${LABEL_STYLES[article.sentimentLabel]}`}
+              >
+                {LABEL_TEXT[article.sentimentLabel]}
+              </span>
+              <span className="text-sm flex-1">{article.headline}</span>
+              <span className="flex-shrink-0 text-xs text-faint whitespace-nowrap">
+                {article.source} · {formatRelativeTime(article.datetime)}
+              </span>
             </a>
-            <span className="ml-auto flex-shrink-0 text-xs text-zinc-400">{article.source}</span>
           </li>
         ))}
       </ul>

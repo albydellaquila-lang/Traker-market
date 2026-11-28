@@ -20,7 +20,7 @@ export default function ChatPanel({ symbol, basket }: Props) {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, loading]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -48,31 +48,38 @@ export default function ChatPanel({ symbol, basket }: Props) {
   }
 
   if (notConfigured) {
-    return <p className="text-sm text-zinc-500 dark:text-zinc-400">{notConfigured}</p>;
+    return <p className="text-sm text-faint">{notConfigured}</p>;
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 max-h-64 overflow-y-auto rounded-md border border-zinc-200 dark:border-zinc-800 p-3">
+      <div className="flex flex-col gap-2 max-h-64 overflow-y-auto rounded-lg bg-surface-hover p-3">
         {messages.length === 0 && (
-          <p className="text-sm text-zinc-400">
-            Chiedi qualcosa sui dati live del paniere o del titolo selezionato (
-            {symbol ?? "nessuno"}).
+          <p className="text-sm text-faint">
+            Chiedi qualcosa sui dati live del paniere o di{" "}
+            <span className="font-mono">{symbol ?? "nessun titolo selezionato"}</span>: prezzi,
+            sentiment, previsione o contesto macro.
           </p>
         )}
         {messages.map((m, i) => (
           <div
             key={i}
-            className={`text-sm rounded-md px-3 py-2 max-w-[90%] ${
+            className={`text-sm rounded-lg px-3 py-2 max-w-[90%] ${
               m.role === "user"
-                ? "self-end bg-blue-100 dark:bg-blue-900/40"
-                : "self-start bg-zinc-100 dark:bg-zinc-800"
+                ? "self-end bg-accent text-white"
+                : "self-start bg-surface border border-border"
             }`}
           >
             {m.text}
           </div>
         ))}
-        {loading && <p className="text-sm text-zinc-400 self-start">Sto pensando...</p>}
+        {loading && (
+          <div className="self-start flex items-center gap-1 rounded-lg bg-surface border border-border px-3 py-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent-ai animate-bounce [animation-delay:-0.3s]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-accent-ai animate-bounce [animation-delay:-0.15s]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-accent-ai animate-bounce" />
+          </div>
+        )}
         <div ref={bottomRef} />
       </div>
 
@@ -82,23 +89,23 @@ export default function ChatPanel({ symbol, basket }: Props) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Es: come sta andando il paniere oggi?"
-          className="flex-1 rounded-md border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm"
+          className="flex-1 rounded-md border border-border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-accent"
           disabled={loading}
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="rounded-md bg-blue-600 text-white px-4 py-2 text-sm disabled:opacity-50"
+          className="rounded-md bg-accent text-white px-4 py-2 text-sm font-medium disabled:opacity-50 hover:opacity-90 transition-opacity"
         >
           Invia
         </button>
       </form>
 
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-negative">{error}</p>}
       {remaining !== null && (
-        <p className="text-xs text-zinc-400">Messaggi rimanenti oggi: {remaining}</p>
+        <p className="text-xs text-faint">Messaggi rimanenti oggi: {remaining}</p>
       )}
-      <p className="text-xs text-zinc-400 italic">
+      <p className="text-xs text-faint italic">
         Risponde solo in base ai dati live mostrati in dashboard. Non è consulenza finanziaria.
       </p>
     </div>

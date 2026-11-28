@@ -1,13 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import BasketSelector from "@/components/BasketSelector";
 import ChatPanel from "@/components/ChatPanel";
 import ForecastPanel from "@/components/ForecastPanel";
+import Hero from "@/components/Hero";
 import MacroPanel from "@/components/MacroPanel";
+import OwnershipPanel from "@/components/OwnershipPanel";
 import PriceChart from "@/components/PriceChart";
 import QuotesList from "@/components/QuotesList";
 import SentimentPanel from "@/components/SentimentPanel";
+import Card from "@/components/ui/Card";
 import { fetchQuotes } from "@/lib/api";
 import { BASKET_STORAGE_KEY, DEFAULT_PRESET_ID, SECTOR_PRESETS } from "@/lib/presets";
 import { Quote } from "@/lib/types";
@@ -23,6 +27,10 @@ function loadStoredBasket(): string[] {
     // localStorage non disponibile o dato corrotto: si riparte dal preset di default
   }
   return SECTOR_PRESETS.find((p) => p.id === DEFAULT_PRESET_ID)?.tickers ?? [];
+}
+
+function EmptyState({ message }: { message: string }) {
+  return <p className="text-sm text-faint">{message}</p>;
 }
 
 export default function Home() {
@@ -88,76 +96,96 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-black">
-      <header className="border-b border-zinc-200 dark:border-zinc-800 px-6 py-4">
-        <h1 className="text-xl font-semibold">AI Market & Macro Intelligence Tracker</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Dashboard educativa di mercato con dati live — non è consulenza finanziaria.
-        </p>
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur px-6 py-4">
+        <div className="max-w-6xl mx-auto flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-accent-ai" />
+          <span className="text-sm font-semibold">AI Market & Macro Intelligence Tracker</span>
+        </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <main className="max-w-6xl mx-auto px-6 py-6 flex flex-col gap-6">
+        <Hero />
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <section className="lg:col-span-1 flex flex-col gap-6">
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
-            <h2 className="font-semibold mb-3">Paniere</h2>
+          <Card title="Paniere">
             <BasketSelector
               basket={basket}
               onAdd={addTicker}
               onRemove={removeTicker}
               onApplyPreset={applyPreset}
             />
-          </div>
+          </Card>
 
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
-            <h2 className="font-semibold mb-3">Prezzi live</h2>
-            {error && <p className="text-sm text-red-600 mb-2">{error}</p>}
-            <QuotesList quotes={quotes} selected={selected} onSelect={setSelected} />
-          </div>
+          {hydrated && basket.length === 0 ? (
+            <Card title="Benvenuto 👋">
+              <p className="text-sm text-muted">
+                Parti da un settore predefinito qui sopra, o aggiungi un titolo a tuo piacimento
+                (es. <span className="font-mono">TSLA</span>). Da lì potrai vedere prezzi live,
+                sentiment delle news, una previsione con backtest e chiedere tutto a un
+                assistente AI.
+              </p>
+            </Card>
+          ) : (
+            <>
+              <Card title="Prezzi live">
+                {error && <p className="text-sm text-negative mb-2">{error}</p>}
+                <QuotesList quotes={quotes} selected={selected} onSelect={setSelected} />
+              </Card>
 
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
-            <h2 className="font-semibold mb-3">Assistente (AI)</h2>
-            <ChatPanel symbol={selected} basket={basket} />
-          </div>
+              <Card title="Assistente" accent="ai">
+                <ChatPanel symbol={selected} basket={basket} />
+              </Card>
+            </>
+          )}
         </section>
 
         <section className="lg:col-span-2 flex flex-col gap-6">
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
+          <Card>
             {selected ? (
               <PriceChart symbol={selected} />
             ) : (
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                Seleziona un titolo dal paniere per vedere lo storico prezzi.
-              </p>
+              <EmptyState message="Seleziona un titolo dal paniere per vedere lo storico prezzi." />
             )}
-          </div>
+          </Card>
 
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
-            <h2 className="font-semibold mb-3">Sentiment news</h2>
+          <Card title="Grandi investitori">
+            {selected ? (
+              <OwnershipPanel symbol={selected} />
+            ) : (
+              <EmptyState message="Seleziona un titolo dal paniere per vedere chi lo possiede." />
+            )}
+          </Card>
+
+          <Card title="Sentiment news" accent="ai">
             {selected ? (
               <SentimentPanel symbol={selected} />
             ) : (
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                Seleziona un titolo dal paniere per vedere il sentiment delle news.
-              </p>
+              <EmptyState message="Seleziona un titolo dal paniere per vedere il sentiment delle news." />
             )}
-          </div>
+          </Card>
 
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
-            <h2 className="font-semibold mb-3">Previsione (educativa)</h2>
+          <Card title="Previsione" accent="ai">
             {selected ? (
               <ForecastPanel symbol={selected} />
             ) : (
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                Seleziona un titolo dal paniere per vedere la previsione.
-              </p>
+              <EmptyState message="Seleziona un titolo dal paniere per vedere la previsione." />
             )}
-          </div>
+          </Card>
 
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
-            <h2 className="font-semibold mb-3">Contesto macroeconomico (US)</h2>
+          <Card
+            title="Contesto macroeconomico (US)"
+            action={
+              <Link href="/macro" className="text-xs text-accent hover:underline flex-shrink-0">
+                Vedi tutto →
+              </Link>
+            }
+          >
             <MacroPanel />
-          </div>
+          </Card>
         </section>
+        </div>
       </main>
     </div>
   );

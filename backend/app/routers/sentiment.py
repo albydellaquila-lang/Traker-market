@@ -20,11 +20,13 @@ async def symbol_sentiment(symbol: str, days: int = Query(7, ge=1, le=30)):
     articles = await news_client.get_company_news(symbol.upper(), days)
     scored = sentiment.score_headlines(articles)
     timeline = sentiment.build_daily_timeline(scored)
+    summary = sentiment.build_summary(scored)
 
     return {
         "configured": True,
         "message": None,
         "symbol": symbol.upper(),
+        "summary": summary,
         "timeline": timeline,
-        "articles": sorted(scored, key=lambda a: a["datetime"], reverse=True)[:20],
+        "articles": sentiment.select_diverse_articles(scored, limit=12),
     }

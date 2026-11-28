@@ -32,6 +32,26 @@ export type MacroSnapshot = {
   indicators: MacroIndicator[];
 };
 
+export type MacroHistoryPoint = {
+  date: string;
+  value: number;
+};
+
+export type MacroSeriesDetail = MacroIndicator & {
+  history: MacroHistoryPoint[];
+};
+
+export type MacroCategoryGroup = {
+  category: string;
+  series: MacroSeriesDetail[];
+};
+
+export type MacroDetail = {
+  configured: boolean;
+  message: string | null;
+  categories: MacroCategoryGroup[];
+};
+
 export type SectorPreset = {
   id: string;
   label: string;
@@ -54,10 +74,20 @@ export type SentimentDay = {
   articleCount: number;
 };
 
+export type SentimentSummary = {
+  verdict: "positivo" | "negativo" | "misto";
+  averageSentiment: number;
+  positive: number;
+  negative: number;
+  neutral: number;
+  total: number;
+};
+
 export type SentimentSnapshot = {
   configured: boolean;
   message: string | null;
   symbol: string;
+  summary?: SentimentSummary;
   timeline: SentimentDay[];
   articles: NewsArticle[];
 };
@@ -104,4 +134,46 @@ export type ChatResponse = {
 export type ChatMessage = {
   role: "user" | "assistant";
   text: string;
+};
+
+export type InstitutionalHolder = {
+  holder: string;
+  pctHeld: number | null;
+  shares: number | null;
+  value: number | null;
+  pctChange: number | null;
+  dateReported: string | null;
+};
+
+export type InsiderTransaction = {
+  insider: string;
+  position: string | null;
+  text: string | null;
+  shares: number | null;
+  value: number | null;
+  date: string | null;
+};
+
+export type OwnershipSnapshot = {
+  symbol: string;
+  available: boolean;
+  institutionsPercentHeld?: number | null;
+  insidersPercentHeld?: number | null;
+  topHolders?: InstitutionalHolder[];
+  recentInsiderTransactions?: InsiderTransaction[];
+};
+
+export type SymbolOverview = {
+  symbol: string;
+  available: boolean;
+  dayLow?: number | null;
+  dayHigh?: number | null;
+  yearLow?: number | null;
+  yearHigh?: number | null;
+  marketCap?: number | null;
+  averageVolume?: number | null;
+  yearChangePct?: number | null;
+  fiftyDayAverage?: number | null;
+  twoHundredDayAverage?: number | null;
+  currency?: string | null;
 };

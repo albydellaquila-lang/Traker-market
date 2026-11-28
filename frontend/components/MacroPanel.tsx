@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { fetchMacroSnapshot } from "@/lib/api";
 import { MacroSnapshot } from "@/lib/types";
+import Skeleton from "./ui/Skeleton";
 
 export default function MacroPanel() {
   const [snapshot, setSnapshot] = useState<MacroSnapshot | null>(null);
@@ -13,17 +14,21 @@ export default function MacroPanel() {
   }, []);
 
   if (error) {
-    return <p className="text-sm text-red-600">{error}</p>;
+    return <p className="text-sm text-negative">{error}</p>;
   }
 
   if (!snapshot) {
-    return <p className="text-sm text-zinc-500">Caricamento...</p>;
+    return (
+      <div className="grid grid-cols-2 gap-3">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-16 w-full" />
+        ))}
+      </div>
+    );
   }
 
   if (!snapshot.configured) {
-    return (
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">{snapshot.message}</p>
-    );
+    return <p className="text-sm text-faint">{snapshot.message}</p>;
   }
 
   return (
@@ -34,18 +39,15 @@ export default function MacroPanel() {
             ? indicator.value - indicator.previousValue
             : null;
         return (
-          <div
-            key={indicator.seriesId}
-            className="rounded-md border border-zinc-200 dark:border-zinc-800 p-3"
-          >
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">{indicator.label}</p>
-            <p className="text-lg font-semibold">
+          <div key={indicator.seriesId} className="rounded-lg bg-surface-hover p-3">
+            <p className="text-xs text-faint mb-0.5">{indicator.label}</p>
+            <p className="text-lg font-semibold font-mono">
               {indicator.value !== null ? indicator.value.toLocaleString("it-IT") : "—"}
             </p>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-faint font-mono">
               {indicator.date}
               {delta !== null && (
-                <span className={delta >= 0 ? "text-emerald-600" : "text-red-600"}>
+                <span className={delta >= 0 ? "text-positive" : "text-negative"}>
                   {" "}
                   ({delta >= 0 ? "+" : ""}
                   {delta.toFixed(2)})

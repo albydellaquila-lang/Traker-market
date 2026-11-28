@@ -12,7 +12,10 @@ import {
   YAxis,
 } from "recharts";
 import { fetchForecast, fetchHistory } from "@/lib/api";
+import { CHART_COLORS } from "@/lib/chartColors";
 import { ForecastSnapshot } from "@/lib/types";
+import InfoTooltip from "./ui/InfoTooltip";
+import Skeleton from "./ui/Skeleton";
 
 type Props = {
   symbol: string;
@@ -61,11 +64,20 @@ export default function ForecastPanel({ symbol }: Props) {
       .catch((err) => setError(err.message));
   }, [symbol]);
 
-  if (error) return <p className="text-sm text-red-600">{error}</p>;
-  if (!snapshot) return <p className="text-sm text-zinc-500">Caricamento...</p>;
+  if (error) return <p className="text-sm text-negative">{error}</p>;
+  if (!snapshot)
+    return (
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-[220px] w-full" />
+        <div className="grid grid-cols-2 gap-3">
+          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-16 w-full" />
+        </div>
+      </div>
+    );
 
   if (snapshot.error) {
-    return <p className="text-sm text-zinc-500 dark:text-zinc-400">{snapshot.error}</p>;
+    return <p className="text-sm text-faint">{snapshot.error}</p>;
   }
 
   const backtest = snapshot.backtest;
@@ -75,27 +87,34 @@ export default function ForecastPanel({ symbol }: Props) {
     <div className="flex flex-col gap-4">
       <ResponsiveContainer width="100%" height={220}>
         <ComposedChart data={chartData}>
-          <CartesianGrid strokeDasharray="3 3" className="stroke-zinc-200 dark:stroke-zinc-800" />
-          <XAxis dataKey="date" tick={{ fontSize: 11 }} minTickGap={20} />
-          <YAxis domain={["auto", "auto"]} tick={{ fontSize: 11 }} width={55} />
-          <Tooltip />
-          <Area
-            dataKey="range"
-            stroke="none"
-            fill="#3b82f6"
-            fillOpacity={0.12}
-            connectNulls
+          <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.border} vertical={false} />
+          <XAxis
+            dataKey="date"
+            tick={{ fontSize: 11, fill: CHART_COLORS.faint }}
+            minTickGap={20}
+            axisLine={{ stroke: CHART_COLORS.border }}
+            tickLine={false}
           />
-          <Line
-            dataKey="actual"
-            stroke="#3b82f6"
-            strokeWidth={2}
-            dot={false}
-            connectNulls={false}
+          <YAxis
+            domain={["auto", "auto"]}
+            tick={{ fontSize: 11, fill: CHART_COLORS.faint }}
+            width={55}
+            axisLine={false}
+            tickLine={false}
           />
+          <Tooltip
+            contentStyle={{
+              background: CHART_COLORS.surface,
+              border: `1px solid ${CHART_COLORS.border}`,
+              borderRadius: 6,
+              fontSize: 12,
+            }}
+          />
+          <Area dataKey="range" stroke="none" fill={CHART_COLORS.accentAi} fillOpacity={0.15} connectNulls />
+          <Line dataKey="actual" stroke={CHART_COLORS.accent} strokeWidth={2} dot={false} connectNulls={false} />
           <Line
             dataKey="predicted"
-            stroke="#f59e0b"
+            stroke={CHART_COLORS.accentAi}
             strokeWidth={2}
             strokeDasharray="5 4"
             dot={false}
@@ -105,36 +124,38 @@ export default function ForecastPanel({ symbol }: Props) {
       </ResponsiveContainer>
 
       <div className="grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded-md border border-zinc-200 dark:border-zinc-800 p-3">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">Volatilità annualizzata</p>
-          <p className="text-lg font-semibold">{snapshot.volatility?.annualizedPct}%</p>
-        </div>
-        <div className="rounded-md border border-zinc-200 dark:border-zinc-800 p-3">
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Modello: {snapshot.model}
+        <div className="rounded-lg bg-surface-hover p-3">
+          <p className="text-xs text-faint mb-0.5 flex items-center gap-1">
+            Volatilità annualizzata
+            <InfoTooltip text="Deviazione standard dei rendimenti giornalieri degli ultimi 30 giorni, proiettata su base annua. Più alta = prezzo più imprevedibile." />
           </p>
-          <p className="text-xs text-zinc-400">Aggiornato al {snapshot.asOfDate}</p>
+          <p className="text-lg font-semibold font-mono">{snapshot.volatility?.annualizedPct}%</p>
+        </div>
+        <div className="rounded-lg bg-surface-hover p-3">
+          <p className="text-xs text-faint mb-0.5">Modello: {snapshot.model}</p>
+          <p className="text-xs text-faint font-mono">Aggiornato al {snapshot.asOfDate}</p>
         </div>
       </div>
 
       {backtest && (
-        <div className="rounded-md border border-zinc-200 dark:border-zinc-800 p-3 text-sm">
-          <p className="font-medium mb-1">
+        <div className="rounded-lg bg-surface-hover p-3 text-sm">
+          <p className="font-medium mb-1.5 flex items-center gap-1">
             Accuratezza storica (backtest su {backtest.windowDays} giorni)
+            <InfoTooltip text="Il modello viene testato sui giorni passati: per ognuno, si prevede il giorno successivo usando solo dati precedenti, poi si confronta con il valore reale. Così si misura l'affidabilità passata, non quella futura." />
           </p>
-          <p className="text-zinc-600 dark:text-zinc-400">
+          <p className="text-muted">
             Errore medio (MAPE): modello {backtest.model.mape}% vs baseline &ldquo;nessuna
             variazione&rdquo; {backtest.naiveBaseline.mape}%
             {modelBeatsNaive ? " — il modello batte la baseline." : " — il modello NON batte la baseline."}
           </p>
-          <p className="text-zinc-600 dark:text-zinc-400">
+          <p className="text-muted">
             Accuratezza direzionale: {backtest.model.directionalAccuracyPct}% (50% = lancio di
             una moneta)
           </p>
         </div>
       )}
 
-      <p className="text-xs text-zinc-400 italic">{snapshot.disclaimer}</p>
+      <p className="text-xs text-faint italic">{snapshot.disclaimer}</p>
     </div>
   );
 }

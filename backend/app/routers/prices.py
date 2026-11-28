@@ -25,3 +25,13 @@ def history(
         "range": range,
         "points": market_data.get_history(symbol.upper(), range),
     }
+
+
+@router.get("/overview/{symbol}")
+def overview(symbol: str):
+    return market_data.get_overview(symbol.upper())
+
+
+@router.get("/ownership/{symbol}")
+def ownership(symbol: str):
+    return market_data.get_ownership(symbol.upper())
