@@ -15,6 +15,11 @@ def quotes(tickers: str = Query(..., description="Comma-separated tickers, e.g. 
     return market_data.get_quotes(symbols)
 
 
+@router.get("/search")
+def search(q: str = Query(..., min_length=1, description="Nome società o ticker parziale")):
+    return market_data.search_symbols(q)
+
+
 @router.get("/history")
 def history(
     symbol: str = Query(..., description="Single ticker, e.g. AAPL"),

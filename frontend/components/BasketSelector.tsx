@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { searchSymbols } from "@/lib/api";
 import { SECTOR_PRESETS } from "@/lib/presets";
+import { SymbolSearchResult } from "@/lib/types";
 
 type Props = {
   basket: string[];
@@ -12,12 +14,41 @@ type Props = {
 
 export default function BasketSelector({ basket, onAdd, onRemove, onApplyPreset }: Props) {
   const [input, setInput] = useState("");
+  const [suggestions, setSuggestions] = useState<SymbolSearchResult[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  function handleAdd() {
-    const symbol = input.trim().toUpperCase();
-    if (symbol) {
-      onAdd(symbol);
+  useEffect(() => {
+    const query = input.trim();
+    if (query.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      searchSymbols(query)
+        .then(setSuggestions)
+        .catch(() => setSuggestions([]));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [input]);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  function handleAdd(symbol?: string) {
+    const value = (symbol ?? input).trim().toUpperCase();
+    if (value) {
+      onAdd(value);
       setInput("");
+      setSuggestions([]);
+      setShowSuggestions(false);
     }
   }
 
@@ -40,25 +71,49 @@ export default function BasketSelector({ basket, onAdd, onRemove, onApplyPreset 
         </div>
       </div>
 
-      <div>
+      <div ref={containerRef} className="relative">
         <p className="text-xs font-medium uppercase tracking-wide text-faint mb-2">
-          Aggiungi un titolo (es. TSLA)
+          Aggiungi un titolo (nome o ticker, es. Oracle o TSLA)
         </p>
         <div className="flex gap-2">
           <input
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => {
+              setInput(e.target.value);
+              setShowSuggestions(true);
+            }}
+            onFocus={() => setShowSuggestions(true)}
             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-            placeholder="Ticker"
-            className="w-32 rounded-md border border-border bg-transparent px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-accent"
+            placeholder="Es: Oracle, TSLA..."
+            className="flex-1 rounded-md border border-border bg-transparent px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-accent"
           />
           <button
-            onClick={handleAdd}
-            className="rounded-md bg-accent text-white px-3 py-1.5 text-sm font-medium hover:opacity-90 transition-opacity"
+            onClick={() => handleAdd()}
+            className="rounded-md bg-accent text-white px-3 py-1.5 text-sm font-medium hover:opacity-90 transition-opacity flex-shrink-0"
           >
             Aggiungi
           </button>
         </div>
+
+        {showSuggestions && suggestions.length > 0 && (
+          <div className="absolute z-20 mt-1 w-full rounded-md border border-border bg-surface shadow-lg overflow-hidden">
+            {suggestions.map((s) => (
+              <button
+                key={s.symbol}
+                onClick={() => handleAdd(s.symbol)}
+                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm text-left hover:bg-surface-hover transition-colors"
+              >
+                <span className="truncate">
+                  <span className="font-mono font-medium">{s.symbol}</span>
+                  {s.name && <span className="text-faint"> · {s.name}</span>}
+                </span>
+                {s.exchange && (
+                  <span className="text-xs text-faint flex-shrink-0">{s.exchange}</span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {basket.length > 0 && (

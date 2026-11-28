@@ -8,6 +8,7 @@ import {
   Quote,
   SentimentSnapshot,
   SymbolOverview,
+  SymbolSearchResult,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -18,6 +19,13 @@ export async function fetchQuotes(tickers: string[]): Promise<Quote[]> {
     `${API_URL}/api/prices/quotes?tickers=${encodeURIComponent(tickers.join(","))}`
   );
   if (!res.ok) throw new Error(`Errore nel caricamento prezzi (${res.status})`);
+  return res.json();
+}
+
+export async function searchSymbols(query: string): Promise<SymbolSearchResult[]> {
+  if (query.trim().length < 2) return [];
+  const res = await fetch(`${API_URL}/api/prices/search?q=${encodeURIComponent(query)}`);
+  if (!res.ok) throw new Error(`Errore nella ricerca (${res.status})`);
   return res.json();
 }
 

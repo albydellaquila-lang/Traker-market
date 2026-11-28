@@ -1,3 +1,9 @@
+export type SymbolSearchResult = {
+  symbol: string;
+  name: string | null;
+  exchange: string | null;
+};
+
 export type Quote = {
   symbol: string;
   price: number | null;

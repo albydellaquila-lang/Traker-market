@@ -77,6 +77,28 @@ def get_overview(symbol: str) -> dict:
     }
 
 
+def search_symbols(query: str, max_results: int = 6) -> list[dict]:
+    """Company-name/ticker autocomplete - yfinance tickers only accept exact
+    symbols (e.g. 'ORCL'), so a user typing 'Oracle' would silently get no
+    data without this."""
+    if not query or len(query) < 2:
+        return []
+    try:
+        results = yf.Search(query, max_results=max_results).quotes
+    except Exception:
+        return []
+
+    return [
+        {
+            "symbol": r.get("symbol"),
+            "name": r.get("longname") or r.get("shortname"),
+            "exchange": r.get("exchDisp"),
+        }
+        for r in results
+        if r.get("quoteType") in ("EQUITY", "ETF") and r.get("symbol")
+    ]
+
+
 def get_ownership(symbol: str) -> dict:
     """Institutional holdings and insider transactions - the real 'big money'
     signal for a stock. Institutional data comes from 13F filings, which lag
