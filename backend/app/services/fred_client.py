@@ -23,6 +23,7 @@ CATEGORIES: dict[str, dict[str, str]] = {
     "Lavoro": {
         "UNRATE": "Disoccupazione",
         "PAYEMS": "Occupazione non agricola (migliaia)",
+        "ICSA": "Richieste di disoccupazione (settimanali)",
     },
     "Crescita": {
         "GDP": "PIL nominale",
@@ -38,6 +39,11 @@ CATEGORIES: dict[str, dict[str, str]] = {
         "UMCSENT": "Fiducia dei consumatori (Michigan)",
         "M2SL": "Offerta di moneta (M2)",
         "HOUST": "Nuovi cantieri residenziali (migliaia)",
+    },
+    "Materie prime, valute e volatilità": {
+        "DCOILWTICO": "Petrolio WTI (USD/barile)",
+        "DEXUSEU": "Cambio USD/EUR",
+        "VIXCLS": "Indice di volatilità (VIX)",
     },
 }
 

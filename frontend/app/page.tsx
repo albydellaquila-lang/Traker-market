@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import BasketSelector from "@/components/BasketSelector";
 import ChatPanel from "@/components/ChatPanel";
-import ForecastPanel from "@/components/ForecastPanel";
+import ForecastPreview from "@/components/ForecastPreview";
 import Hero from "@/components/Hero";
 import MacroPanel from "@/components/MacroPanel";
-import OwnershipPanel from "@/components/OwnershipPanel";
+import OwnershipPreview from "@/components/OwnershipPreview";
 import PriceChart from "@/components/PriceChart";
 import QuotesList from "@/components/QuotesList";
-import SentimentPanel from "@/components/SentimentPanel";
+import SentimentPreview from "@/components/SentimentPreview";
 import Card from "@/components/ui/Card";
 import { fetchQuotes } from "@/lib/api";
 import { BASKET_STORAGE_KEY, DEFAULT_PRESET_ID, SECTOR_PRESETS } from "@/lib/presets";
@@ -31,6 +31,14 @@ function loadStoredBasket(): string[] {
 
 function EmptyState({ message }: { message: string }) {
   return <p className="text-sm text-faint">{message}</p>;
+}
+
+function ViewAllLink({ href }: { href: string }) {
+  return (
+    <Link href={href} className="text-xs text-accent hover:underline flex-shrink-0">
+      Vedi tutto →
+    </Link>
+  );
 }
 
 export default function Home() {
@@ -150,38 +158,42 @@ export default function Home() {
             )}
           </Card>
 
-          <Card title="Grandi investitori">
+          <Card
+            title="Grandi investitori"
+            action={selected && <ViewAllLink href={`/stock/${selected}`} />}
+          >
             {selected ? (
-              <OwnershipPanel symbol={selected} />
+              <OwnershipPreview symbol={selected} />
             ) : (
               <EmptyState message="Seleziona un titolo dal paniere per vedere chi lo possiede." />
             )}
           </Card>
 
-          <Card title="Sentiment news" accent="ai">
+          <Card
+            title="Sentiment news"
+            accent="ai"
+            action={selected && <ViewAllLink href={`/stock/${selected}`} />}
+          >
             {selected ? (
-              <SentimentPanel symbol={selected} />
+              <SentimentPreview symbol={selected} />
             ) : (
               <EmptyState message="Seleziona un titolo dal paniere per vedere il sentiment delle news." />
             )}
           </Card>
 
-          <Card title="Previsione" accent="ai">
+          <Card
+            title="Previsione"
+            accent="ai"
+            action={selected && <ViewAllLink href={`/stock/${selected}`} />}
+          >
             {selected ? (
-              <ForecastPanel symbol={selected} />
+              <ForecastPreview symbol={selected} />
             ) : (
               <EmptyState message="Seleziona un titolo dal paniere per vedere la previsione." />
             )}
           </Card>
 
-          <Card
-            title="Contesto macroeconomico (US)"
-            action={
-              <Link href="/macro" className="text-xs text-accent hover:underline flex-shrink-0">
-                Vedi tutto →
-              </Link>
-            }
-          >
+          <Card title="Contesto macroeconomico (US)" action={<ViewAllLink href="/macro" />}>
             <MacroPanel />
           </Card>
         </section>

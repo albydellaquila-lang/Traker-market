@@ -1,6 +1,6 @@
 "use client";
 
-import { Line, LineChart, ResponsiveContainer } from "recharts";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { CHART_COLORS } from "@/lib/chartColors";
 import { MacroSeriesDetail } from "@/lib/types";
 import InfoTooltip from "./ui/InfoTooltip";
@@ -12,11 +12,25 @@ const NOTES: Record<string, string> = {
     "Indice di fiducia dei consumatori (Università del Michigan): valori bassi segnalano pessimismo su spesa ed economia futura.",
   PCEPILFE:
     "È la misura di inflazione che la Federal Reserve guarda più da vicino per le decisioni sui tassi, più del CPI classico.",
+  VIXCLS:
+    "Il \"fear index\": misura quanta volatilità si aspetta il mercato azionario USA nei prossimi 30 giorni. Sopra 30 indica nervosismo diffuso, sotto 15 mercati calmi.",
+  ICSA:
+    "Nuove richieste di sussidio di disoccupazione nell'ultima settimana - il segnale più tempestivo sul mercato del lavoro, aggiornato ogni settimana invece che ogni mese.",
 };
 
 type Props = {
   series: MacroSeriesDetail;
 };
+
+function SeriesTooltip({ active, payload, label }: { active?: boolean; payload?: { value: number }[]; label?: string }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-md border border-border bg-surface px-2 py-1 text-xs shadow-lg">
+      <p className="text-faint">{label}</p>
+      <p className="font-mono font-medium">{payload[0].value.toLocaleString("it-IT")}</p>
+    </div>
+  );
+}
 
 export default function MacroSeriesCard({ series }: Props) {
   const delta =
@@ -45,8 +59,11 @@ export default function MacroSeriesCard({ series }: Props) {
         )}
       </p>
       {series.history.length > 1 && (
-        <ResponsiveContainer width="100%" height={40}>
+        <ResponsiveContainer width="100%" height={80}>
           <LineChart data={series.history}>
+            <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.border} vertical={false} />
+            <XAxis dataKey="date" hide />
+            <Tooltip content={<SeriesTooltip />} />
             <Line
               type="monotone"
               dataKey="value"

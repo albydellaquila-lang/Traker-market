@@ -16,9 +16,10 @@ La maggior parte dei progetti "AI + finanza" che si vedono in giro sono demo gio
 
 ## Cosa include
 
-- Dashboard di mercato live con paniere configurabile per settore o singolo titolo
-- Contesto macroeconomico US: anteprima in dashboard + pagina `/macro` dedicata con 12 indicatori in 5 categorie (inflazione, lavoro, crescita, tassi, fiducia/moneta), ciascuno con storico e grafico
-- Sentiment analysis su news finanziarie reali (FinBERT)
+- Dashboard di mercato live con paniere configurabile per settore o singolo titolo (ricerca per nome società o ticker)
+- Pattern "anteprima in dashboard + pagina di dettaglio": grandi investitori, sentiment, previsione e contesto macro mostrano un riepilogo compatto in home, con un link "Vedi tutto →" verso l'approfondimento completo (`/stock/[symbol]` o `/macro`)
+- Contesto macroeconomico US: 13 indicatori in 6 categorie (inflazione, lavoro, crescita, tassi, fiducia/moneta, materie prime/valute/volatilità), ciascuno con storico e grafico
+- Sentiment analysis su news finanziarie reali (FinBERT), con diversificazione delle fonti
 - Previsione di prezzo a 5 giorni (ETS) con intervallo di confidenza e backtest walk-forward trasparente
 - Grandi investitori: principali holder istituzionali (13F) e transazioni recenti di insider/dirigenti
 - Assistente conversazionale (Claude Haiku 5.5) grounded sui dati live della dashboard
@@ -38,6 +39,8 @@ La maggior parte dei progetti "AI + finanza" che si vedono in giro sono demo gio
 - `frontend/` — Next.js (TypeScript, Tailwind). Dashboard responsive (desktop/tablet/mobile verificati) con selezione paniere, grafici prezzi, pannello macro, pannello sentiment news, pannello previsione con backtest, chat assistente.
 
 > Nota tecnica: il progetto usa Python 3.14. Per `transformers`/FinBERT serve `tokenizers>=0.23` e per `statsmodels` serve `scipy>=1.18` (versioni precedenti non hanno wheel precompilate per 3.14 e falliscono in build da source).
+
+> Nota tecnica (Next.js 16, Cache Components): le route dinamiche come `/stock/[symbol]` non possono fare `await params` direttamente nella Server Component — va avvolto in `<Suspense>` con il pattern documentato da Next.js, altrimenti la route non può essere prerenderizzata (errore silenzioso in dev, bloccante in build).
 
 ### Come funziona la previsione (Fase 3)
 
