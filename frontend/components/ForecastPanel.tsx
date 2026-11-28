@@ -110,8 +110,22 @@ export default function ForecastPanel({ symbol }: Props) {
               fontSize: 12,
             }}
           />
-          <Area dataKey="range" stroke="none" fill={CHART_COLORS.accentAi} fillOpacity={0.15} connectNulls />
-          <Line dataKey="actual" stroke={CHART_COLORS.accent} strokeWidth={2} dot={false} connectNulls={false} />
+          <Area
+            dataKey="range"
+            stroke="none"
+            fill={CHART_COLORS.accentAi}
+            fillOpacity={0.15}
+            connectNulls
+            isAnimationActive={false}
+          />
+          <Line
+            dataKey="actual"
+            stroke={CHART_COLORS.accent}
+            strokeWidth={2}
+            dot={false}
+            connectNulls={false}
+            isAnimationActive={false}
+          />
           <Line
             dataKey="predicted"
             stroke={CHART_COLORS.accentAi}
@@ -119,6 +133,7 @@ export default function ForecastPanel({ symbol }: Props) {
             strokeDasharray="5 4"
             dot={false}
             connectNulls
+            isAnimationActive={false}
           />
         </ComposedChart>
       </ResponsiveContainer>

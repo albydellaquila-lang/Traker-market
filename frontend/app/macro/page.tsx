@@ -11,15 +11,16 @@ import { MacroDetail } from "@/lib/types";
 export default function MacroPage() {
   const [data, setData] = useState<MacroDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [activeRegion, setActiveRegion] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     fetchMacroDetail()
       .then((d) => {
-        if (!cancelled) {
-          setData(d);
-          setError(null);
-        }
+        if (cancelled) return;
+        setData(d);
+        setError(null);
+        setActiveRegion((prev) => prev ?? d.regions[0]?.region ?? null);
       })
       .catch((err) => {
         if (!cancelled) setError(err.message);
@@ -28,6 +29,8 @@ export default function MacroPage() {
       cancelled = true;
     };
   }, []);
+
+  const region = data?.regions.find((r) => r.region === activeRegion) ?? data?.regions[0];
 
   return (
     <div className="min-h-screen bg-background">
@@ -49,9 +52,9 @@ export default function MacroPage() {
           <p className="text-muted text-sm max-w-2xl">
             Stati Uniti, Eurozona, Regno Unito e Giappone — inflazione, lavoro, crescita, tassi
             e cambi, con dati reali da FRED (Federal Reserve Economic Data, che mirra anche fonti
-            BCE/OCSE/Bank of Japan) e lo storico recente di ogni indicatore. Alcune serie
-            internazionali disponibili gratuitamente erano aggiornate a 1-3 anni fa: le abbiamo
-            escluse piuttosto che mostrarle come se fossero correnti.
+            BCE/OCSE/Bank of Japan). Alcune serie internazionali disponibili gratuitamente erano
+            aggiornate a 1-3 anni fa: le abbiamo escluse piuttosto che mostrarle come se fossero
+            correnti.
           </p>
         </div>
 
@@ -67,16 +70,35 @@ export default function MacroPage() {
 
         {data && !data.configured && <p className="text-sm text-faint">{data.message}</p>}
 
-        {data?.configured &&
-          data.categories.map((group) => (
-            <Card key={group.category} title={group.category}>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {group.series.map((s) => (
-                  <MacroSeriesCard key={s.seriesId} series={s} />
-                ))}
-              </div>
-            </Card>
-          ))}
+        {data?.configured && data.regions.length > 0 && (
+          <>
+            <div className="flex flex-wrap gap-2 sticky top-[73px] z-10 bg-background py-2 -my-2">
+              {data.regions.map((r) => (
+                <button
+                  key={r.region}
+                  onClick={() => setActiveRegion(r.region)}
+                  className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                    region?.region === r.region
+                      ? "bg-accent text-white"
+                      : "bg-surface-hover text-muted hover:text-foreground"
+                  }`}
+                >
+                  {r.region}
+                </button>
+              ))}
+            </div>
+
+            {region?.categories.map((group) => (
+              <Card key={group.category} title={group.category}>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {group.series.map((s) => (
+                    <MacroSeriesCard key={s.seriesId} series={s} />
+                  ))}
+                </div>
+              </Card>
+            ))}
+          </>
+        )}
 
         <p className="text-xs text-faint italic">
           Dati storici, a scopo educativo. Non è consulenza finanziaria o economica.

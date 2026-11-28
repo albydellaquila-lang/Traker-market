@@ -85,7 +85,7 @@ export default function SentimentPanel({ symbol }: Props) {
               fontSize: 12,
             }}
           />
-          <Bar dataKey="averageSentiment" radius={[3, 3, 3, 3]}>
+          <Bar dataKey="averageSentiment" radius={[3, 3, 3, 3]} isAnimationActive={false}>
             {snapshot.timeline.map((day, i) => (
               <Cell key={i} fill={day.averageSentiment >= 0 ? CHART_COLORS.positive : CHART_COLORS.negative} />
             ))}

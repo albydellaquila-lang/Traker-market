@@ -116,6 +116,7 @@ export default function PriceChart({ symbol }: Props) {
               strokeWidth={2}
               fill="url(#priceFill)"
               dot={false}
+              isAnimationActive={false}
             />
           </AreaChart>
         </ResponsiveContainer>

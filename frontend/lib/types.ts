@@ -52,10 +52,15 @@ export type MacroCategoryGroup = {
   series: MacroSeriesDetail[];
 };
 
+export type MacroRegionGroup = {
+  region: string;
+  categories: MacroCategoryGroup[];
+};
+
 export type MacroDetail = {
   configured: boolean;
   message: string | null;
-  categories: MacroCategoryGroup[];
+  regions: MacroRegionGroup[];
 };
 
 export type SectorPreset = {

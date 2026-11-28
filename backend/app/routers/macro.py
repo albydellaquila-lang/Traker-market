@@ -24,7 +24,7 @@ async def detail():
         return {
             "configured": False,
             "message": "FRED_API_KEY non configurata: registra una chiave gratuita su fred.stlouisfed.org e aggiungila al file .env del backend.",
-            "categories": [],
+            "regions": [],
         }
-    categories = await fred_client.get_macro_detail()
-    return {"configured": True, "message": None, "categories": categories}
+    regions = await fred_client.get_macro_detail()
+    return {"configured": True, "message": None, "regions": regions}
