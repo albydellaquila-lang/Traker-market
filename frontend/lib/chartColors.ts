@@ -7,7 +7,7 @@ export const CHART_COLORS = {
   faint: "#5c6578",
   surface: "#12151c",
   accent: "#5b8cff",
-  accentAi: "#a78bfa",
+  accentAi: "#d55181",
   positive: "#22c55e",
   negative: "#f87171",
 };

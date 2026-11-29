@@ -44,6 +44,10 @@ La maggior parte dei progetti "AI + finanza" che si vedono in giro sono demo gio
 
 > Nota tecnica (FRED rate limit): la pagina `/macro` carica ~27 serie — senza cache, un paio di refresh ravvicinati esauriscono il rate limit della chiave gratuita FRED e la pagina va in 500. Il backend mantiene una cache in-memory di 15 minuti (ragionevole, dato che quasi tutte le serie si aggiornano al massimo una volta al giorno) e ogni serie che fallisce viene scartata singolarmente invece di far fallire l'intera risposta.
 
+### Accessibilità dei colori nei grafici
+
+I colori usati per distinguere "dati di mercato" (blu) da "feature AI" (magenta) e per segnalare guadagni/perdite (verde/rosso) sono stati **validati con uno script**, non scelti a occhio: la coppia blu/viola originale falliva persino per la vista normale (troppo simili), ed è stata sostituita con blu/magenta dopo verifica. La coppia verde/rosso per guadagni/perdite fallisce il test per il daltonismo rosso-verde (la confusione classica) — accettabile solo perché il segno numerico (+/-) è sempre visibile in chiaro accanto al colore, mai il colore da solo.
+
 > Nota tecnica (Recharts): passando rapidamente da una tab all'altra nella pagina macro, i grafici potevano sparire — il clip-path dell'animazione di ingresso di Recharts restava bloccato a larghezza zero quando i componenti si rimontano velocemente. Risolto disattivando `isAnimationActive` su tutti i grafici dell'app (anche perché un grafico statico è più coerente con un prodotto finanziario "serio").
 
 ### Come funziona la previsione (Fase 3)

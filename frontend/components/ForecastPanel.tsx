@@ -85,6 +85,21 @@ export default function ForecastPanel({ symbol }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-4 text-xs text-muted">
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-0.5 w-4 rounded-full" style={{ backgroundColor: CHART_COLORS.accent }} />
+          Storico
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span
+            className="inline-block h-0.5 w-4 rounded-full"
+            style={{
+              backgroundImage: `repeating-linear-gradient(90deg, ${CHART_COLORS.accentAi} 0 4px, transparent 4px 7px)`,
+            }}
+          />
+          Previsione (con intervallo di confidenza)
+        </span>
+      </div>
       <ResponsiveContainer width="100%" height={220}>
         <ComposedChart data={chartData}>
           <CartesianGrid strokeDasharray="3 3" stroke={CHART_COLORS.border} vertical={false} />
